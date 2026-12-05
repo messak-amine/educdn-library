@@ -7,9 +7,21 @@
   },
   {
     "module": "Big Data",
+    "category": "Examens",
+    "title": "Stockage et traitement des données",
+    "path": "supports/Big Data/Examens/Stockage et traitement des données.pdf"
+  },
+  {
+    "module": "Big Data",
     "category": "TD",
     "title": "Répartition des données",
     "path": "supports/Big Data/TD/Répartition des données.pdf"
+  },
+  {
+    "module": "Big Data",
+    "category": "TP",
+    "title": "Découverte du traitement par lots",
+    "path": "supports/Big Data/TP/Découverte du traitement par lots.pdf"
   },
   {
     "module": "Cloud Computing",
@@ -19,9 +31,27 @@
   },
   {
     "module": "Cloud Computing",
+    "category": "Examens",
+    "title": "Services et architectures cloud",
+    "path": "supports/Cloud Computing/Examens/Services et architectures cloud.pdf"
+  },
+  {
+    "module": "Cloud Computing",
+    "category": "TD",
+    "title": "Comparaison des modèles de service cloud",
+    "path": "supports/Cloud Computing/TD/Comparaison des modèles de service cloud.pdf"
+  },
+  {
+    "module": "Cloud Computing",
     "category": "TP",
     "title": "Déploiement d’un site statique",
     "path": "supports/Cloud Computing/TP/Déploiement d’un site statique.pdf"
+  },
+  {
+    "module": "CyberSecurity",
+    "category": "Cours",
+    "title": "Introduction à la sécurité informatique",
+    "path": "supports/CyberSecurity/Cours/Introduction à la sécurité informatique.pdf"
   },
   {
     "module": "CyberSecurity",
@@ -34,6 +64,12 @@
     "category": "TD",
     "title": "Principes de sécurité réseau",
     "path": "supports/CyberSecurity/TD/Principes de sécurité réseau.pdf"
+  },
+  {
+    "module": "Robotique",
+    "category": "Cours",
+    "title": "Capteurs et actionneurs en robotique",
+    "path": "supports/Robotique/Cours/Capteurs et actionneurs en robotique.pdf"
   },
   {
     "module": "Robotique",
@@ -55,9 +91,27 @@
   },
   {
     "module": "Systèmes embarqués",
+    "category": "Examens",
+    "title": "Analyse d’un système temps réel",
+    "path": "supports/Systèmes embarqués/Examens/Analyse d’un système temps réel.pdf"
+  },
+  {
+    "module": "Systèmes embarqués",
+    "category": "TD",
+    "title": "Gestion des interruptions",
+    "path": "supports/Systèmes embarqués/TD/Gestion des interruptions.pdf"
+  },
+  {
+    "module": "Systèmes embarqués",
     "category": "TP",
     "title": "Découverte des entrées-sorties",
     "path": "supports/Systèmes embarqués/TP/Découverte des entrées-sorties.pdf"
+  },
+  {
+    "module": "Traitement du signal numérique",
+    "category": "Cours",
+    "title": "Transformée de Fourier discrète",
+    "path": "supports/Traitement du signal numérique/Cours/Transformée de Fourier discrète.pdf"
   },
   {
     "module": "Traitement du signal numérique",
@@ -70,5 +124,11 @@
     "category": "TD",
     "title": "Échantillonnage d’un signal",
     "path": "supports/Traitement du signal numérique/TD/Échantillonnage d’un signal.pdf"
+  },
+  {
+    "module": "Traitement du signal numérique",
+    "category": "TP",
+    "title": "Filtrage numérique d’un signal",
+    "path": "supports/Traitement du signal numérique/TP/Filtrage numérique d’un signal.pdf"
   }
 ]
