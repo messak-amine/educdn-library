@@ -1,1 +1,74 @@
-[]
+[
+  {
+    "module": "Big Data",
+    "category": "Cours",
+    "title": "Introduction au Big Data",
+    "path": "supports/Big Data/Cours/Introduction au Big Data.pdf"
+  },
+  {
+    "module": "Big Data",
+    "category": "TD",
+    "title": "Répartition des données",
+    "path": "supports/Big Data/TD/Répartition des données.pdf"
+  },
+  {
+    "module": "Cloud Computing",
+    "category": "Cours",
+    "title": "Introduction au cloud computing",
+    "path": "supports/Cloud Computing/Cours/Introduction au cloud computing.pdf"
+  },
+  {
+    "module": "Cloud Computing",
+    "category": "TP",
+    "title": "Déploiement d’un site statique",
+    "path": "supports/Cloud Computing/TP/Déploiement d’un site statique.pdf"
+  },
+  {
+    "module": "CyberSecurity",
+    "category": "Examens",
+    "title": "Évaluation de la sécurité",
+    "path": "supports/CyberSecurity/Examens/Évaluation de la sécurité.pdf"
+  },
+  {
+    "module": "CyberSecurity",
+    "category": "TD",
+    "title": "Principes de sécurité réseau",
+    "path": "supports/CyberSecurity/TD/Principes de sécurité réseau.pdf"
+  },
+  {
+    "module": "Robotique",
+    "category": "Examens",
+    "title": "Cinématique des robots",
+    "path": "supports/Robotique/Examens/Cinématique des robots.pdf"
+  },
+  {
+    "module": "Robotique",
+    "category": "TP",
+    "title": "Commande d’un robot mobile",
+    "path": "supports/Robotique/TP/Commande d’un robot mobile.pdf"
+  },
+  {
+    "module": "Systèmes embarqués",
+    "category": "Cours",
+    "title": "Architecture des systèmes embarqués",
+    "path": "supports/Systèmes embarqués/Cours/Architecture des systèmes embarqués.pdf"
+  },
+  {
+    "module": "Systèmes embarqués",
+    "category": "TP",
+    "title": "Découverte des entrées-sorties",
+    "path": "supports/Systèmes embarqués/TP/Découverte des entrées-sorties.pdf"
+  },
+  {
+    "module": "Traitement du signal numérique",
+    "category": "Examens",
+    "title": "Analyse fréquentielle",
+    "path": "supports/Traitement du signal numérique/Examens/Analyse fréquentielle.pdf"
+  },
+  {
+    "module": "Traitement du signal numérique",
+    "category": "TD",
+    "title": "Échantillonnage d’un signal",
+    "path": "supports/Traitement du signal numérique/TD/Échantillonnage d’un signal.pdf"
+  }
+]

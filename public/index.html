@@ -11,6 +11,38 @@
   <main>
     <h1>Bibliothèque de supports de cours</h1>
     <p>Projet universitaire de Cloud Computing.</p>
+
+    <fieldset id="catalog-controls" disabled>
+      <legend>Recherche et filtres</legend>
+      <div>
+        <label for="catalog-search">Rechercher par titre ou module</label>
+        <input id="catalog-search" type="search">
+      </div>
+      <div>
+        <label for="catalog-module">Module</label>
+        <select id="catalog-module">
+          <option value="">Tous les modules</option>
+        </select>
+      </div>
+      <div>
+        <label for="catalog-category">Catégorie</label>
+        <select id="catalog-category">
+          <option value="">Toutes les catégories</option>
+        </select>
+      </div>
+    </fieldset>
+
+    <p id="catalog-status" role="status">Chargement du catalogue…</p>
+    <ul id="catalog-results"></ul>
+
+    <template id="catalog-item">
+      <li>
+        <strong data-title></strong>
+        <span data-details></span>
+        <a data-view target="_blank" rel="noopener">Consulter le PDF</a>
+        <a data-download download>Télécharger</a>
+      </li>
+    </template>
   </main>
 </body>
 </html>
