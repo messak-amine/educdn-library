@@ -1,0 +1,110 @@
+{
+  "library": "BiblioCloud · Master S3",
+  "updatedAt": "2026-12-05",
+  "courses": [
+    {
+      "id": "cloud-01",
+      "title": "Architecture AWS S3 & CloudFront avec OAC",
+      "module": "Cloud Computing",
+      "type": "Cours",
+      "semester": "S3",
+      "instructor": "Pr. El Amrani",
+      "pages": 24,
+      "sizeMb": 1.4,
+      "updatedAt": "2026-11-28",
+      "description": "Principes des réseaux de diffusion de contenu (CDN), sécurisation d'un bucket S3 privé via Origin Access Control et politiques de cache Miss/Hit.",
+      "file": "pdfs/cloud-01-s3-cloudfront-oac.pdf"
+    },
+    {
+      "id": "cloud-02",
+      "title": "TP : Déploiement CDN & Validation X-Cache",
+      "module": "Cloud Computing",
+      "type": "TP",
+      "semester": "S3",
+      "instructor": "Équipe Cloud",
+      "pages": 12,
+      "sizeMb": 0.9,
+      "updatedAt": "2026-12-01",
+      "description": "Travaux pratiques guidés : configuration du bucket S3, création de la distribution CloudFront et tests curl des en-têtes Miss puis Hit.",
+      "file": "pdfs/cloud-02-tp-cdn-cache.pdf"
+    },
+    {
+      "id": "net-01",
+      "title": "HTTP/2, TLS 1.3 et En-têtes de Cache",
+      "module": "Réseaux & Sécurité",
+      "type": "Cours",
+      "semester": "S3",
+      "instructor": "Pr. Benali",
+      "pages": 32,
+      "sizeMb": 2.1,
+      "updatedAt": "2026-11-20",
+      "description": "Fonctionnement détaillé de Cache-Control, ETag, Age, X-Cache et terminaison TLS aux points de présence (Edge POP).",
+      "file": "pdfs/net-01-http-cache-tls.pdf"
+    },
+    {
+      "id": "net-02",
+      "title": "TD : Politiques IAM, Bucket Policies & CORS",
+      "module": "Réseaux & Sécurité",
+      "type": "TD",
+      "semester": "S2",
+      "instructor": "Pr. Benali",
+      "pages": 16,
+      "sizeMb": 1.1,
+      "updatedAt": "2026-10-15",
+      "description": "Exercices corrigés sur le principe du moindre privilège, le blocage d'accès public S3 et les en-têtes CORS.",
+      "file": "pdfs/net-02-iam-cors-td.pdf"
+    },
+    {
+      "id": "dist-01",
+      "title": "Systèmes Distribués : Cohérence & Réplication",
+      "module": "Systèmes Distribués",
+      "type": "Cours",
+      "semester": "S3",
+      "instructor": "Pr. Haddad",
+      "pages": 40,
+      "sizeMb": 2.8,
+      "updatedAt": "2026-11-12",
+      "description": "Théorème CAP, invalidation de cache distribué, TTL adaptatif et tolérance aux pannes à l'échelle mondiale.",
+      "file": "pdfs/dist-01-coherence-replication.pdf"
+    },
+    {
+      "id": "devops-01",
+      "title": "CI/CD : Synchronisation S3 & Invalidation CloudFront",
+      "module": "DevOps & CI/CD",
+      "type": "Fiche",
+      "semester": "S3",
+      "instructor": "M. Tazi",
+      "pages": 8,
+      "sizeMb": 0.6,
+      "updatedAt": "2026-12-03",
+      "description": "Fiche mémo pour automatiser aws s3 sync et create-invalidation lors de la fusion des branches Git.",
+      "file": "pdfs/devops-01-cicd-cloudfront.pdf"
+    },
+    {
+      "id": "db-01",
+      "title": "Stockage Objet vs Bases Relationnelles & NoSQL",
+      "module": "Bases de Données",
+      "type": "Cours",
+      "semester": "S1",
+      "instructor": "Pr. Chraïbi",
+      "pages": 28,
+      "sizeMb": 1.8,
+      "updatedAt": "2026-09-25",
+      "description": "Comparatif d'architectures pour stocker des métadonnées structurées et des fichiers binaires volumineux (PDF, médias).",
+      "file": "pdfs/db-01-stockage-objet-nosql.pdf"
+    },
+    {
+      "id": "cloud-03",
+      "title": "Fiche Synthèse : Préparer la Soutenance AWS",
+      "module": "Cloud Computing",
+      "type": "Fiche",
+      "semester": "S3",
+      "instructor": "Équipe Projet",
+      "pages": 6,
+      "sizeMb": 0.5,
+      "updatedAt": "2026-12-04",
+      "description": "Checklist de démonstration : preuve de téléchargement CloudFront, refus 403 sur S3 et capture Miss/Hit.",
+      "file": "pdfs/cloud-03-soutenance-checklist.pdf"
+    }
+  ]
+}
