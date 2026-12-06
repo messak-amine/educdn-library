@@ -1,48 +1,499 @@
-<!doctype html>
-<html lang="fr">
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Bibliothèque de supports de cours</title>
-  <link rel="stylesheet" href="css/style.css">
-  <script src="js/app.js" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="BiblioCloud — Bibliothèque adaptative de supports de cours distribués via AWS S3 et Amazon CloudFront.">
+  <title>BiblioCloud — Supports de cours via CDN (AWS S3 &amp; CloudFront)</title>
+  <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-  <main>
-    <h1>Bibliothèque de supports de cours</h1>
-    <p>Projet universitaire de Cloud Computing.</p>
+  <a class="skip-link" href="#main-content">Aller au contenu principal</a>
 
-    <fieldset id="catalog-controls" disabled>
-      <legend>Recherche et filtres</legend>
-      <div>
-        <label for="catalog-search">Rechercher par titre ou module</label>
-        <input id="catalog-search" type="search">
-      </div>
-      <div>
-        <label for="catalog-module">Module</label>
-        <select id="catalog-module">
-          <option value="">Tous les modules</option>
-        </select>
-      </div>
-      <div>
-        <label for="catalog-category">Catégorie</label>
-        <select id="catalog-category">
-          <option value="">Toutes les catégories</option>
-        </select>
-      </div>
-    </fieldset>
+  <!-- Barre de navigation supérieure -->
+  <header class="topbar" role="banner">
+    <div class="topbar__inner">
+      <div class="topbar__left">
+        <button
+          type="button"
+          id="mobileMenuBtn"
+          class="icon-btn mobile-only"
+          aria-label="Ouvrir le menu de navigation"
+          aria-expanded="false"
+          aria-controls="sidebarDrawer"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
+            <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
 
-    <p id="catalog-status" role="status">Chargement du catalogue…</p>
-    <ul id="catalog-results"></ul>
+        <a href="#catalogue" class="brand" data-route-link="catalogue">
+          <span class="brand__logo" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none">
+              <rect width="28" height="28" rx="8" fill="currentColor"/>
+              <path d="M8.5 17.5a3.5 3.5 0 0 1-.4-6.98A4.8 4.8 0 0 1 17.3 9a4 4 0 0 1 2.2 7.5H8.5Z" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M11 20.5h6" stroke="#93c5fd" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="brand__text">
+            <strong>BiblioCloud</strong>
+            <small>Master S3 · AWS S3 + CloudFront</small>
+          </span>
+        </a>
+      </div>
 
-    <template id="catalog-item">
-      <li>
-        <strong data-title></strong>
-        <span data-details></span>
-        <a data-view target="_blank" rel="noopener">Consulter le PDF</a>
-        <a data-download download>Télécharger</a>
-      </li>
-    </template>
-  </main>
+      <!-- Navigation principale -->
+      <nav class="main-nav" aria-label="Navigation principale">
+        <a href="#catalogue" class="nav-link is-active" data-route="catalogue" aria-current="page">
+          <svg viewBox="0 0 20 20" aria-hidden="true" class="icon-sm">
+            <path d="M3 4.5A1.5 1.5 0 0 1 4.5 3h4A1.5 1.5 0 0 1 10 4.5v11a1.5 1.5 0 0 0-1.5-1.5h-4A1.5 1.5 0 0 0 3 15.5v-11Zm14 0A1.5 1.5 0 0 0 15.5 3h-4A1.5 1.5 0 0 0 10 4.5v11a1.5 1.5 0 0 1 1.5-1.5h4a1.5 1.5 0 0 1 1.5 1.5v-11Z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/>
+          </svg>
+          <span>Catalogue</span>
+        </a>
+        <a href="#cdn-lab" class="nav-link" data-route="cdn-lab">
+          <svg viewBox="0 0 20 20" aria-hidden="true" class="icon-sm">
+            <path d="M10 2.5v3m0 9v3M4.7 4.7l2.1 2.1m6.4 6.4 2.1 2.1M2.5 10h3m9 0h3M4.7 15.3l2.1-2.1m6.4-6.4 2.1-2.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <span>Démo CDN</span>
+          <span class="nav-pill">Miss/Hit</span>
+        </a>
+        <a href="#architecture" class="nav-link" data-route="architecture">
+          <svg viewBox="0 0 20 20" aria-hidden="true" class="icon-sm">
+            <rect x="2.5" y="3.5" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.6" fill="none"/>
+            <rect x="12.5" y="3.5" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.6" fill="none"/>
+            <rect x="7.5" y="12.5" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.6" fill="none"/>
+            <path d="M7.5 6h5M5 8.5v2a2 2 0 0 0 2 2h1m7-4v2a2 2 0 0 1-2 2h-1" stroke="currentColor" stroke-width="1.5" fill="none"/>
+          </svg>
+          <span>Architecture</span>
+        </a>
+      </nav>
+
+      <!-- Recherche globale & thème -->
+      <div class="topbar__right">
+        <div class="search-box" role="search">
+          <svg viewBox="0 0 20 20" aria-hidden="true" class="search-box__icon">
+            <circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" stroke-width="1.7" fill="none"/>
+            <path d="m13 13 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+          <input
+            type="search"
+            id="globalSearch"
+            placeholder="Rechercher un cours, module, PDF..."
+            aria-label="Rechercher dans la bibliothèque de cours"
+            autocomplete="off"
+          >
+          <kbd class="search-box__kbd" aria-hidden="true">/</kbd>
+        </div>
+
+        <button
+          type="button"
+          id="themeToggleBtn"
+          class="icon-btn"
+          aria-label="Basculer le thème clair ou sombre"
+          title="Changer de thème"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="icon icon-sun">
+            <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" fill="none"/>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="icon icon-moon">
+            <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Barre de navigation mobile rapide -->
+    <nav class="mobile-bottom-tabs mobile-only" aria-label="Navigation mobile">
+      <a href="#catalogue" class="mobile-tab is-active" data-route="catalogue">Catalogue</a>
+      <a href="#cdn-lab" class="mobile-tab" data-route="cdn-lab">Démo CDN</a>
+      <a href="#architecture" class="mobile-tab" data-route="architecture">Architecture</a>
+    </nav>
+  </header>
+
+  <!-- Fil d'Ariane + statut CDN -->
+  <div class="subbar">
+    <div class="subbar__inner">
+      <nav class="breadcrumbs" aria-label="Fil d'Ariane" id="breadcrumbs"></nav>
+      <div class="cdn-status-pill" id="cdnOriginBadge" title="Origine active pour le téléchargement des PDF">
+        <span class="dot"></span>
+        <span id="cdnOriginText">Origine du site</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Conteneur principal -->
+  <div class="app-shell">
+    <!-- Backdrop tiroir mobile -->
+    <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+
+    <!-- Barre latérale de navigation et filtres (Catalogue) -->
+    <aside class="sidebar" id="sidebarDrawer" aria-label="Filtres de la bibliothèque">
+      <div class="sidebar__header mobile-only">
+        <strong>Navigation &amp; Filtres</strong>
+        <button type="button" id="closeDrawerBtn" class="icon-btn" aria-label="Fermer le menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
+            <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar__section">
+        <div class="sidebar__title-row">
+          <h2>Accès rapide</h2>
+        </div>
+        <ul class="filter-list" id="quickFilterList">
+          <li>
+            <button type="button" class="filter-item is-selected" data-quick="all">
+              <span>Tous les supports</span>
+              <span class="badge" id="countAll">0</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="filter-item" data-quick="favorites">
+              <span>Mes favoris</span>
+              <span class="badge" id="countFavorites">0</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <div class="sidebar__section">
+        <div class="sidebar__title-row">
+          <h2>Modules</h2>
+          <button type="button" class="text-btn" id="resetFiltersBtn">Réinitialiser</button>
+        </div>
+        <ul class="filter-list" id="moduleFilterList"></ul>
+      </div>
+
+      <div class="sidebar__section">
+        <h2>Type de support</h2>
+        <div class="chip-group" id="typeFilterGroup" role="group" aria-label="Filtrer par type de support"></div>
+      </div>
+
+      <div class="sidebar__card">
+        <p class="sidebar__card-title">Distribution des PDF</p>
+        <p class="sidebar__card-desc">
+          Vérifiez la mise en cache CloudFront et l’accès direct au bucket S3.
+        </p>
+        <a href="#cdn-lab" class="btn btn--secondary btn--sm btn--full" data-route="cdn-lab">
+          Tester Miss / Hit &amp; S3 403
+        </a>
+      </div>
+    </aside>
+
+    <!-- Zone de contenu dynamique selon l'onglet actif -->
+    <main id="main-content" class="main-content" tabindex="-1">
+      <!-- Bannière d'avertissement si ouvert en file:// -->
+      <div class="alert alert--warning" id="fileProtocolNotice" hidden>
+        <div>
+          <strong>Le catalogue se charge via HTTP.</strong>
+          Depuis la racine du dépôt, lancez <code>python3 -m http.server 3000 --directory public</code>, puis ouvrez <a href="http://localhost:3000/">http://localhost:3000/</a>.
+        </div>
+      </div>
+
+      <!-- VUE 1 : CATALOGUE -->
+      <section id="view-catalogue" class="view is-active" aria-labelledby="catalogueHeading">
+        <div class="hero-card">
+          <div class="hero-card__content">
+            <span class="eyebrow">Mini-projet N° 2 · AWS S3 &amp; CloudFront</span>
+            <h1 id="catalogueHeading">Bibliothèque de supports de cours</h1>
+            <p>
+              Consultez et téléchargez les cours, TD, TP et examens disponibles en PDF.
+            </p>
+          </div>
+          <div class="hero-card__stats" aria-label="Statistiques de la bibliothèque">
+            <div class="stat-box">
+              <span class="stat-box__value" id="statTotalDocs">0</span>
+              <span class="stat-box__label">Supports PDF</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-box__value" id="statTotalModules">0</span>
+              <span class="stat-box__label">Modules</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Barre d'outils du catalogue -->
+        <div class="toolbar">
+          <div class="toolbar__left">
+            <p class="result-count" id="resultCount" aria-live="polite">Chargement des supports...</p>
+            <div class="active-filters" id="activeFiltersBar"></div>
+          </div>
+
+          <div class="toolbar__right">
+            <label class="select-wrap" for="sortSelect">
+              <span class="sr-only">Trier par</span>
+              <select id="sortSelect" aria-label="Trier les supports de cours">
+                <option value="title-asc">Titre (A → Z)</option>
+                <option value="module">Module</option>
+              </select>
+            </label>
+
+            <div class="segmented" role="group" aria-label="Mode d'affichage">
+              <button type="button" class="segmented__btn is-active" data-view-mode="grid" aria-pressed="true" title="Vue grille">
+                <svg viewBox="0 0 20 20" aria-hidden="true" class="icon-sm">
+                  <rect x="3" y="3" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.6" fill="none"/>
+                  <rect x="11" y="3" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.6" fill="none"/>
+                  <rect x="3" y="11" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.6" fill="none"/>
+                  <rect x="11" y="11" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.6" fill="none"/>
+                </svg>
+                <span class="sr-only">Grille</span>
+              </button>
+              <button type="button" class="segmented__btn" data-view-mode="list" aria-pressed="false" title="Vue liste">
+                <svg viewBox="0 0 20 20" aria-hidden="true" class="icon-sm">
+                  <path d="M4 5h12M4 10h12M4 15h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+                <span class="sr-only">Liste</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <p id="catalogDownloadError" class="alert alert--warning download-error" role="alert" hidden>
+          Le téléchargement a échoué. Vérifiez l’adresse et les autorisations CORS de la distribution CloudFront.
+        </p>
+
+        <!-- Grille / Liste des supports -->
+        <div id="coursesContainer" class="courses-grid" aria-live="polite"></div>
+
+        <!-- État vide -->
+        <div id="emptyState" class="empty-state" hidden>
+          <svg viewBox="0 0 48 48" aria-hidden="true" class="empty-state__icon">
+            <circle cx="21" cy="21" r="13" stroke="currentColor" stroke-width="2.5" fill="none"/>
+            <path d="m31 31 10 10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+          <h3>Aucun support ne correspond à votre recherche</h3>
+          <p>Essayez de modifier les mots-clés ou de réinitialiser les filtres actifs.</p>
+          <button type="button" class="btn btn--primary" id="emptyResetBtn">Afficher tous les supports</button>
+        </div>
+      </section>
+
+      <!-- VUE 2 : DÉMO CDN / INSPECTEUR MISS & HIT -->
+      <section id="view-cdn-lab" class="view" aria-labelledby="cdnLabHeading" hidden>
+        <div class="section-header">
+          <span class="eyebrow">Vérification en direct · Critères du projet</span>
+          <h1 id="cdnLabHeading">Inspecteur CDN CloudFront &amp; Sécurité S3</h1>
+          <p>
+            Démontrez les deux exigences du Mini-projet N° 2 : un PDF téléchargeable via <strong>CloudFront</strong> avec mise en cache (<code>Miss</code> puis <code>Hit</code>), et le refus d'accès direct au <strong>bucket S3</strong> (<code>403 Forbidden</code>).
+          </p>
+        </div>
+
+        <!-- Configuration dynamique des URLs pour la soutenance -->
+        <div class="panel">
+          <div class="panel__header">
+            <h2>1. Paramètres des points d'accès</h2>
+            <span class="pill pill--info">Modifiable en direct pour la démo</span>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="cfgCloudFrontUrl">URL de distribution CloudFront</label>
+              <input type="url" id="cfgCloudFrontUrl" placeholder="Vide = origine actuelle (recommandé sur CloudFront)">
+              <small>Utilisez l’URL HTTP(S) de la distribution, sans paramètres. Laissez le champ vide pour utiliser l’origine du site.</small>
+            </div>
+            <div class="field">
+              <label for="cfgS3Url">URL directe du bucket S3 (privé)</label>
+              <input type="url" id="cfgS3Url" placeholder="URL du bucket S3 privé">
+              <small>Renseignez l’URL HTTP(S) du bucket pour activer le test d’accès direct.</small>
+            </div>
+            <div class="field">
+              <label for="cfgTargetPdf">Support PDF ciblé</label>
+              <select id="cfgTargetPdf" disabled></select>
+              <small>Fichier utilisé pour les tests CloudFront et S3 ci-dessous.</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="lab-grid">
+          <!-- Carte Test 1 : CloudFront Miss -> Hit -->
+          <div class="panel">
+            <div class="panel__header">
+              <h2>2. Cache CloudFront : Miss → Hit</h2>
+              <span class="pill pill--success">Accès autorisé</span>
+            </div>
+            <p class="panel__desc">
+              Envoyez deux requêtes successives vers le même PDF. Pour provoquer un premier <code>Miss</code>, ajoutez un paramètre unique et vérifiez que la politique de cache CloudFront inclut <code>demo</code> dans sa clé de cache.
+            </p>
+
+            <label class="checkbox-row">
+              <input type="checkbox" id="cacheBusterToggle" checked>
+              <span>Ajouter le même paramètre <code>demo</code> aux deux requêtes</span>
+            </label>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn--primary" id="runPairTestBtn" disabled>
+                Lancer 2 requêtes successives (Miss → Hit)
+              </button>
+              <button type="button" class="btn btn--secondary" id="runSingleCfBtn" disabled>
+                1 requête manuelle
+              </button>
+              <button type="button" class="btn btn--ghost" id="clearCfLogsBtn">Effacer</button>
+            </div>
+
+            <div class="table-wrap">
+              <table class="log-table" aria-label="Journal des requêtes CloudFront">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Statut</th>
+                    <th>En-tête <code>X-Cache</code></th>
+                    <th><code>Age</code></th>
+                    <th>Latence</th>
+                    <th>POP / Info</th>
+                  </tr>
+                </thead>
+                <tbody id="cfLogBody">
+                  <tr class="log-table__empty">
+                    <td colspan="6">Aucune requête envoyée. Cliquez sur « Lancer 2 requêtes successives ».</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="curl-box">
+              <div class="curl-box__head">
+                <span>Commande pour vérifier les en-têtes HTTP</span>
+                <button type="button" class="text-btn copy-curl-btn" id="copyCfCmd" data-copy-target="curlCfCmd" disabled>Copier</button>
+              </div>
+              <pre><code id="curlCfCmd"></code></pre>
+            </div>
+          </div>
+
+          <!-- Carte Test 2 : S3 Direct Refusé -->
+          <div class="panel">
+            <div class="panel__header">
+              <h2>3. Accès direct au bucket S3</h2>
+              <span class="pill pill--danger">Accès refusé attendu</span>
+            </div>
+            <p class="panel__desc">
+              Tente d'accéder directement à l'objet dans le bucket S3 sans passer par CloudFront. Avec <em>Block Public Access</em> activé et une <em>Bucket Policy</em> restreinte à l'OAC CloudFront, S3 renvoie <code>403 Forbidden</code> (<code>AccessDenied</code>).
+            </p>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn--danger" id="testS3DirectBtn" disabled>
+                Tester l'accès direct S3
+              </button>
+              <a id="openS3DirectLink" target="_blank" rel="noopener noreferrer" class="btn btn--secondary" hidden>
+                Ouvrir l'URL S3 dans un onglet
+              </a>
+            </div>
+
+            <div id="s3ResultBox" class="result-box" aria-live="polite">
+              Renseignez l’URL du bucket S3 et sélectionnez un PDF.
+            </div>
+
+            <div class="curl-box">
+              <div class="curl-box__head">
+                <span>Commande terminal équivalente (S3 direct)</span>
+                <button type="button" class="text-btn copy-curl-btn" id="copyS3Cmd" data-copy-target="curlS3Cmd" disabled>Copier</button>
+              </div>
+              <pre><code id="curlS3Cmd"></code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VUE 3 : ARCHITECTURE & INTÉGRATION -->
+      <section id="view-architecture" class="view" aria-labelledby="archHeading" hidden>
+        <div class="section-header">
+          <span class="eyebrow">Conception &amp; Travail d'équipe</span>
+          <h1 id="archHeading">Architecture AWS S3 + CloudFront</h1>
+          <p>
+            Vue d'ensemble du flux de distribution des supports de cours et de l'intégration entre le frontend statique et l'infrastructure AWS S3 + CloudFront.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h2>Flux de distribution sécurisée</h2>
+          <div class="arch-diagram" role="img" aria-label="Schéma : Étudiant vers CloudFront Edge Cache puis via OAC vers le bucket S3 privé">
+            <div class="arch-node">
+              <span class="arch-node__tag">Client</span>
+              <strong>Navigateur Étudiant</strong>
+              <p>Interface adaptative (Mobile / Tablette / Desktop)</p>
+            </div>
+            <div class="arch-arrow" aria-hidden="true">→ HTTPS →</div>
+            <div class="arch-node arch-node--highlight">
+              <span class="arch-node__tag">CDN · Edge</span>
+              <strong>Amazon CloudFront</strong>
+              <p>Met les PDF en cache et les sert depuis ses points de présence.</p>
+            </div>
+            <div class="arch-arrow" aria-hidden="true">→ OAC (SigV4) →</div>
+            <div class="arch-node arch-node--locked">
+              <span class="arch-node__tag">Origine Privée</span>
+              <strong>Amazon S3 Bucket</strong>
+              <p>Stocke HTML, CSS, JS, JSON et PDF. Accès direct public : <code>403 Refusé</code></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="lab-grid">
+          <div class="panel">
+            <h2>Application statique</h2>
+            <ul class="check-list">
+              <li><strong>Design system &amp; thème clair/sombre</strong> avec variables CSS et contraste élevé.</li>
+              <li><strong>Interface adaptative</strong> : grille 3 colonnes (desktop), 2 colonnes (tablette), 1 colonne + tiroir latéral et barre inférieure (mobile).</li>
+              <li><strong>Navigation complète</strong> : onglets par hash (<code>#catalogue</code>, <code>#cdn-lab</code>, <code>#architecture</code>), fil d'Ariane dynamique, recherche rapide (<code>/</code> ou <code>Ctrl+K</code>), filtres combinables et aperçu PDF modal.</li>
+              <li><strong>Publication</strong> du contenu de <code>public/</code> dans le bucket S3.</li>
+            </ul>
+          </div>
+
+          <div class="panel">
+            <h2>Intégration du catalogue et du CDN</h2>
+            <ul class="check-list">
+              <li><strong>Catalogue généré</strong> à partir de <code>public/supports/</code> avec <code>python3 generate_catalog.py</code>. L’interface et l’inspecteur lisent <code>data/catalog.json</code>.</li>
+              <li><strong>En-têtes CORS et cache</strong> : depuis une autre origine, CloudFront doit autoriser les requêtes du site et exposer <code>X-Cache</code>, <code>Age</code> et <code>X-Amz-Cf-Pop</code> pour l’inspecteur.</li>
+              <li><strong>Root Object</strong> : configurez <code>index.html</code> comme <em>Default root object</em> de la distribution CloudFront.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Pied de page -->
+  <footer class="footer">
+    <div class="footer__inner">
+      <span>BiblioCloud · Master S3 Cloud Computing</span>
+      <span>Distribution AWS S3 (Privé) + CloudFront CDN</span>
+    </div>
+  </footer>
+
+  <!-- Modale d'aperçu PDF -->
+  <div class="modal" id="pdfModal" role="dialog" aria-modal="true" aria-labelledby="pdfModalTitle" hidden>
+    <div class="modal__backdrop" id="pdfModalBackdrop"></div>
+    <div class="modal__dialog">
+      <div class="modal__header">
+        <div>
+          <span class="modal__meta" id="pdfModalMeta">Module · Type</span>
+          <h2 id="pdfModalTitle">Aperçu du document</h2>
+        </div>
+        <div class="modal__actions">
+          <a href="#" id="pdfModalDownload" class="btn btn--primary btn--sm" download>
+            Télécharger PDF
+          </a>
+          <button type="button" id="pdfModalClose" class="icon-btn" aria-label="Fermer l'aperçu PDF">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
+              <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="modal__body">
+        <iframe id="pdfPreviewFrame" title="Aperçu du support de cours PDF"></iframe>
+      </div>
+      <p id="pdfModalDownloadError" class="alert alert--warning download-error" role="alert" hidden>
+        Le téléchargement a échoué. Vous pouvez ouvrir le PDF dans un nouvel onglet.
+      </p>
+      <div class="modal__footer">
+        <a id="pdfModalOpen" class="btn btn--secondary btn--sm" target="_blank" rel="noopener noreferrer">Ouvrir le PDF dans un nouvel onglet</a>
+        <button type="button" id="pdfModalTestCdnBtn" class="btn btn--secondary btn--sm">
+          Tester ce PDF dans Démo CDN
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
