@@ -1,0 +1,94 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Mini-projet N° 2 - Distribution d'une bibliotheque de supports de cours PDF
+  via Amazon CloudFront (CDN) et un bucket Amazon S3 prive protege par OAC.
+
+Parameters:
+  BucketPrefix:
+    Type: String
+    Default: bibliocloud-cours
+    Description: Prefixe du bucket S3 prive (le suffixe compte/region le rend unique).
+
+Resources:
+  CourseBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "${BucketPrefix}-${AWS::AccountId}-${AWS::Region}"
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+
+  CloudFrontOAC:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub "${AWS::StackName}-oac"
+        Description: Origin Access Control pour le bucket prive BiblioCloud
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  CourseDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: "BiblioCloud - Distribution CDN des supports de cours"
+        DefaultRootObject: index.html
+        HttpVersion: http2
+        PriceClass: PriceClass_100
+        Origins:
+          - Id: S3PrivateOrigin
+            DomainName: !GetAtt CourseBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt CloudFrontOAC.Id
+            S3OriginConfig:
+              OriginAccessIdentity: ""
+        DefaultCacheBehavior:
+          TargetOriginId: S3PrivateOrigin
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods:
+            - GET
+            - HEAD
+          CachedMethods:
+            - GET
+            - HEAD
+          Compress: true
+          # Politique geree AWS : CachingOptimized
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+
+  CourseBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref CourseBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AllowCloudFrontOACReadOnly
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub "${CourseBucket.Arn}/*"
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${CourseDistribution}"
+
+Outputs:
+  BucketName:
+    Description: Nom du bucket S3 prive cree
+    Value: !Ref CourseBucket
+  S3DirectBaseUrl:
+    Description: URL directe S3 (doit renvoyer 403 Forbidden pour la demo)
+    Value: !Sub "https://${CourseBucket.RegionalDomainName}"
+  CloudFrontDistributionId:
+    Description: ID de la distribution CloudFront
+    Value: !Ref CourseDistribution
+  CloudFrontUrl:
+    Description: URL publique HTTPS de la bibliotheque via CloudFront
+    Value: !Sub "https://${CourseDistribution.DomainName}"
