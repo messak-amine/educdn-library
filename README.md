@@ -2,7 +2,7 @@
 
 [Consulter le catalogue](http://136.82.202.219/index.html) · [Tester le CDN](http://136.82.202.219/index.html#cdn-lab)
 
-BiblioCloud est une bibliothèque de **22 supports PDF de démonstration répartis sur 6 modules**. Nous l’avons réalisée au troisième semestre du master IISE, dans le cadre du cours de Cloud Computing. Le projet étudie comment distribuer des documents via un CDN tout en gardant le stockage d’origine privé.
+BiblioCloud est une bibliothèque de **22 supports PDF de démonstration répartis sur 6 modules**. Elle distribue les documents via un CDN tout en gardant le stockage d’origine privé.
 
 ## Utiliser la bibliothèque
 
@@ -115,3 +115,7 @@ Le rapport classe une réponse HTTP 200 avec `Age`, y compris `Age: 0`, comme un
 | [Abdelali Sadik](https://github.com/sadiik2) | Interface adaptative, navigation, thèmes et infrastructure AWS de référence |
 | [Aymen Samoudi](https://github.com/SAMAymen) | Déploiement Google Cloud, adaptation de l’interface au CDN et rédaction du guide |
 | [Anass Lazar](https://github.com/11laz) | Script de monitoring, campagne de mesures et analyse dans Excel |
+
+## Contexte universitaire
+
+Nous avons réalisé BiblioCloud dans le cadre du **module de Cloud Computing** au troisième semestre du master IISE. Ce projet nous a permis de mettre en pratique le stockage objet, de configurer les droits d’accès aux fichiers et de mesurer les temps de réponse du CDN.
