@@ -1,0 +1,24 @@
+test,http,age,cache,headers_ms,total_ms,bytes,url
+Catalogue,200,1213,N/A,265.21,305.35,24647,http://136.82.202.219/index.html
+CDN premier,200,0,HIT probable,143.06,143.21,715,http://136.82.202.219/supports/Big%20Data/Cours/Introduction%20au%20Big%20Data.pdf?demo=d21f9175cceb4c5b9f5e3dbf372180bb
+CDN second,200,0,HIT probable,75.34,75.54,715,http://136.82.202.219/supports/Big%20Data/Cours/Introduction%20au%20Big%20Data.pdf?demo=d21f9175cceb4c5b9f5e3dbf372180bb
+CDN premier,200,,MISS probable,185.67,185.85,715,http://136.82.202.219/supports/Big%20Data/Cours/Introduction%20au%20Big%20Data.pdf?demo=065fef4922734cb6b552d8fb6a3059e2
+CDN second,200,1,HIT probable,83.97,84.12,715,http://136.82.202.219/supports/Big%20Data/Cours/Introduction%20au%20Big%20Data.pdf?demo=065fef4922734cb6b552d8fb6a3059e2
+CDN premier,200,1,HIT probable,83.55,83.67,715,http://136.82.202.219/supports/Big%20Data/Cours/Introduction%20au%20Big%20Data.pdf?demo=bb6bb4dfc5a8435f9ab0a630406eb3b8
+CDN second,200,1,HIT probable,86.69,86.87,715,http://136.82.202.219/supports/Big%20Data/Cours/Introduction%20au%20Big%20Data.pdf?demo=bb6bb4dfc5a8435f9ab0a630406eb3b8
+CDN premier,200,2,HIT probable,75.63,75.77,715,http://136.82.202.219/supports/Big%20Data/Cours/Introduction%20au%20Big%20Data.pdf?demo=02f0f53467da4024b7e1ad69b1216ef5
+CDN second,200,1,HIT probable,96.22,96.36,715,http://136.82.202.219/supports/Big%20Data/Cours/Introduction%20au%20Big%20Data.pdf?demo=02f0f53467da4024b7e1ad69b1216ef5
+CDN premier,200,1,HIT probable,98.81,98.94,715,http://136.82.202.219/supports/Big%20Data/Cours/Introduction%20au%20Big%20Data.pdf?demo=e9c6a2481ea148b2ac7a6302eb796ccd
+CDN second,200,2,HIT probable,80.91,81.07,715,http://136.82.202.219/supports/Big%20Data/Cours/Introduction%20au%20Big%20Data.pdf?demo=e9c6a2481ea148b2ac7a6302eb796ccd
+CDN premier,200,2,HIT probable,107.73,107.95,715,http://136.82.202.219/supports/Big%20Data/Cours/Introduction%20au%20Big%20Data.pdf?demo=029ad671112a47fbb5b150f2042a665c
+CDN second,200,2,HIT probable,97.18,97.37,715,http://136.82.202.219/supports/Big%20Data/Cours/Introduction%20au%20Big%20Data.pdf?demo=029ad671112a47fbb5b150f2042a665c
+CDN premier,200,3,HIT probable,95.02,95.17,715,http://136.82.202.219/supports/Big%20Data/Cours/Introduction%20au%20Big%20Data.pdf?demo=f57b0f3590e2442ca6ecccf53f3cc665
+CDN second,200,2,HIT probable,100.6,100.77,715,http://136.82.202.219/supports/Big%20Data/Cours/Introduction%20au%20Big%20Data.pdf?demo=f57b0f3590e2442ca6ecccf53f3cc665
+CDN premier,200,4,HIT probable,80.64,80.78,715,http://136.82.202.219/supports/Big%20Data/Cours/Introduction%20au%20Big%20Data.pdf?demo=334d8ecb451d4691a9395c6437e8d34e
+CDN second,200,3,HIT probable,103.0,103.15,715,http://136.82.202.219/supports/Big%20Data/Cours/Introduction%20au%20Big%20Data.pdf?demo=334d8ecb451d4691a9395c6437e8d34e
+CDN premier,200,4,HIT probable,80.35,80.48,715,http://136.82.202.219/supports/Big%20Data/Cours/Introduction%20au%20Big%20Data.pdf?demo=bfb125ed679f44438c3a0ef860b9eb6d
+CDN second,200,3,HIT probable,100.87,100.97,715,http://136.82.202.219/supports/Big%20Data/Cours/Introduction%20au%20Big%20Data.pdf?demo=bfb125ed679f44438c3a0ef860b9eb6d
+CDN premier,200,5,HIT probable,83.35,83.57,715,http://136.82.202.219/supports/Big%20Data/Cours/Introduction%20au%20Big%20Data.pdf?demo=9a088eaa10594ebaba69b7995267941b
+CDN second,200,5,HIT probable,75.34,75.48,715,http://136.82.202.219/supports/Big%20Data/Cours/Introduction%20au%20Big%20Data.pdf?demo=9a088eaa10594ebaba69b7995267941b
+Bucket direct,403,,N/A,281.76,283.76,431,https://storage.googleapis.com/bibliocloud-cours-prive/supports/Big%20Data/Cours/Introduction%20au%20Big%20Data.pdf
+Objet inexistant,404,,N/A,139.77,139.9,129,http://136.82.202.219/supports/inexistant-98272e7faf48461a8803c492cbcd263c.pdf
