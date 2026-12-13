@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="BiblioCloud — Bibliothèque adaptative de supports de cours distribués via AWS S3 et Amazon CloudFront.">
-  <title>BiblioCloud — Supports de cours via CDN (AWS S3 &amp; CloudFront)</title>
+  <meta name="description" content="BiblioCloud — Bibliothèque adaptative de supports de cours distribués via Google Cloud Storage et Cloud CDN.">
+  <title>BiblioCloud — Supports de cours via CDN (Google Cloud Storage &amp; Cloud CDN)</title>
+  <link rel="icon" href="favicon.ico">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -37,7 +38,7 @@
           </span>
           <span class="brand__text">
             <strong>BiblioCloud</strong>
-            <small>Master S3 · AWS S3 + CloudFront</small>
+            <small>Master · Google Cloud Storage + Cloud CDN</small>
           </span>
         </a>
       </div>
@@ -78,7 +79,7 @@
           <input
             type="search"
             id="globalSearch"
-            placeholder="Rechercher un cours, module, PDF..."
+            placeholder="Recherche"
             aria-label="Rechercher dans la bibliothèque de cours"
             autocomplete="off"
           >
@@ -174,10 +175,10 @@
       <div class="sidebar__card">
         <p class="sidebar__card-title">Distribution des PDF</p>
         <p class="sidebar__card-desc">
-          Vérifiez la mise en cache CloudFront et l’accès direct au bucket S3.
+          Vérifiez la mise en cache Cloud CDN et l’accès direct au bucket.
         </p>
         <a href="#cdn-lab" class="btn btn--secondary btn--sm btn--full" data-route="cdn-lab">
-          Tester Miss / Hit &amp; S3 403
+          Tester le CDN et le bucket
         </a>
       </div>
     </aside>
@@ -196,7 +197,7 @@
       <section id="view-catalogue" class="view is-active" aria-labelledby="catalogueHeading">
         <div class="hero-card">
           <div class="hero-card__content">
-            <span class="eyebrow">Mini-projet N° 2 · AWS S3 &amp; CloudFront</span>
+            <span class="eyebrow">Mini-projet N° 2 · Google Cloud Storage &amp; Cloud CDN</span>
             <h1 id="catalogueHeading">Bibliothèque de supports de cours</h1>
             <p>
               Consultez et téléchargez les cours, TD, TP et examens disponibles en PDF.
@@ -250,10 +251,6 @@
           </div>
         </div>
 
-        <p id="catalogDownloadError" class="alert alert--warning download-error" role="alert" hidden>
-          Le téléchargement a échoué. Vérifiez l’adresse et les autorisations CORS de la distribution CloudFront.
-        </p>
-
         <!-- Grille / Liste des supports -->
         <div id="coursesContainer" class="courses-grid" aria-live="polite"></div>
 
@@ -273,9 +270,9 @@
       <section id="view-cdn-lab" class="view" aria-labelledby="cdnLabHeading" hidden>
         <div class="section-header">
           <span class="eyebrow">Vérification en direct · Critères du projet</span>
-          <h1 id="cdnLabHeading">Inspecteur CDN CloudFront &amp; Sécurité S3</h1>
+          <h1 id="cdnLabHeading">Cache Cloud CDN et accès au bucket</h1>
           <p>
-            Démontrez les deux exigences du Mini-projet N° 2 : un PDF téléchargeable via <strong>CloudFront</strong> avec mise en cache (<code>Miss</code> puis <code>Hit</code>), et le refus d'accès direct au <strong>bucket S3</strong> (<code>403 Forbidden</code>).
+            Comparez les réponses de <strong>Cloud CDN</strong> pour un même PDF, puis vérifiez si un visiteur anonyme peut lire ce fichier directement dans <strong>Cloud Storage</strong>.
           </p>
         </div>
 
@@ -283,36 +280,36 @@
         <div class="panel">
           <div class="panel__header">
             <h2>1. Paramètres des points d'accès</h2>
-            <span class="pill pill--info">Modifiable en direct pour la démo</span>
+            <span class="pill pill--info">Démo uniquement</span>
           </div>
           <div class="form-grid">
             <div class="field">
-              <label for="cfgCloudFrontUrl">URL de distribution CloudFront</label>
-              <input type="url" id="cfgCloudFrontUrl" placeholder="Vide = origine actuelle (recommandé sur CloudFront)">
-              <small>Utilisez l’URL HTTP(S) de la distribution, sans paramètres. Laissez le champ vide pour utiliser l’origine du site.</small>
+              <label for="cfgCdnUrl">URL de Cloud CDN</label>
+              <input type="url" id="cfgCdnUrl" placeholder="Vide pour utiliser l’origine du site">
+              <small>Vide, ce champ utilise l’origine du site. Depuis un serveur local, ouvrez la <a href="http://136.82.202.219/index.html#cdn-lab" target="_blank" rel="noopener noreferrer"><u>démo en ligne</u></a> pour lire les en-têtes du CDN.</small>
             </div>
             <div class="field">
-              <label for="cfgS3Url">URL directe du bucket S3 (privé)</label>
-              <input type="url" id="cfgS3Url" placeholder="URL du bucket S3 privé">
+              <label for="cfgBucketUrl">URL directe du bucket Cloud Storage (privé)</label>
+              <input type="url" id="cfgBucketUrl" placeholder="URL du bucket Cloud Storage privé">
               <small>Renseignez l’URL HTTP(S) du bucket pour activer le test d’accès direct.</small>
             </div>
             <div class="field">
               <label for="cfgTargetPdf">Support PDF ciblé</label>
               <select id="cfgTargetPdf" disabled></select>
-              <small>Fichier utilisé pour les tests CloudFront et S3 ci-dessous.</small>
+              <small>Les deux tests portent sur le même fichier.</small>
             </div>
           </div>
         </div>
 
         <div class="lab-grid">
-          <!-- Carte Test 1 : CloudFront Miss -> Hit -->
+          <!-- Requêtes via Cloud CDN -->
           <div class="panel">
             <div class="panel__header">
-              <h2>2. Cache CloudFront : Miss → Hit</h2>
-              <span class="pill pill--success">Accès autorisé</span>
+              <h2>2. Réponses du CDN</h2>
+              <span class="pill pill--info">Estimation du cache</span>
             </div>
             <p class="panel__desc">
-              Envoyez deux requêtes successives vers le même PDF. Pour provoquer un premier <code>Miss</code>, ajoutez un paramètre unique et vérifiez que la politique de cache CloudFront inclut <code>demo</code> dans sa clé de cache.
+              Sur le CDN, un en-tête <code>Age</code> présent, même à zéro, suggère un <strong>HIT</strong>. Son absence peut indiquer un <strong>MISS</strong>. Seuls les journaux du CDN permettent de le confirmer. Le paramètre <code>demo</code> ne garantit pas un nouveau chargement.
             </p>
 
             <label class="checkbox-row">
@@ -322,27 +319,27 @@
 
             <div class="btn-row">
               <button type="button" class="btn btn--primary" id="runPairTestBtn" disabled>
-                Lancer 2 requêtes successives (Miss → Hit)
+                Lancer 2 requêtes successives
               </button>
-              <button type="button" class="btn btn--secondary" id="runSingleCfBtn" disabled>
+              <button type="button" class="btn btn--secondary" id="runSingleCdnBtn" disabled>
                 1 requête manuelle
               </button>
-              <button type="button" class="btn btn--ghost" id="clearCfLogsBtn">Effacer</button>
+              <button type="button" class="btn btn--ghost" id="clearCdnLogsBtn">Effacer</button>
             </div>
 
             <div class="table-wrap">
-              <table class="log-table" aria-label="Journal des requêtes CloudFront">
+              <table class="log-table" aria-label="Journal des requêtes Cloud CDN">
                 <thead>
                   <tr>
                     <th>#</th>
                     <th>Statut</th>
-                    <th>En-tête <code>X-Cache</code></th>
-                    <th><code>Age</code></th>
-                    <th>Latence</th>
-                    <th>POP / Info</th>
+                    <th>Cache estimé</th>
+                    <th><code>Age</code> (s)</th>
+                    <th>Durée totale</th>
+                    <th><code>Cache-Control</code></th>
                   </tr>
                 </thead>
-                <tbody id="cfLogBody">
+                <tbody id="cdnLogBody">
                   <tr class="log-table__empty">
                     <td colspan="6">Aucune requête envoyée. Cliquez sur « Lancer 2 requêtes successives ».</td>
                   </tr>
@@ -353,41 +350,41 @@
             <div class="curl-box">
               <div class="curl-box__head">
                 <span>Commande pour vérifier les en-têtes HTTP</span>
-                <button type="button" class="text-btn copy-curl-btn" id="copyCfCmd" data-copy-target="curlCfCmd" disabled>Copier</button>
+                <button type="button" class="text-btn copy-curl-btn" id="copyCdnCmd" data-copy-target="curlCdnCmd" disabled>Copier</button>
               </div>
-              <pre><code id="curlCfCmd"></code></pre>
+              <pre><code id="curlCdnCmd"></code></pre>
             </div>
           </div>
 
-          <!-- Carte Test 2 : S3 Direct Refusé -->
+          <!-- Accès anonyme au bucket -->
           <div class="panel">
             <div class="panel__header">
-              <h2>3. Accès direct au bucket S3</h2>
+              <h2>3. Accès direct au bucket Cloud Storage</h2>
               <span class="pill pill--danger">Accès refusé attendu</span>
             </div>
             <p class="panel__desc">
-              Tente d'accéder directement à l'objet dans le bucket S3 sans passer par CloudFront. Avec <em>Block Public Access</em> activé et une <em>Bucket Policy</em> restreinte à l'OAC CloudFront, S3 renvoie <code>403 Forbidden</code> (<code>AccessDenied</code>).
+              Le bucket est privé. La réponse attendue est <code>403 AccessDenied</code>. Si le navigateur masque le statut à cause de CORS, ouvrez le lien direct ou utilisez <code>curl</code> pour le vérifier.
             </p>
 
             <div class="btn-row">
-              <button type="button" class="btn btn--danger" id="testS3DirectBtn" disabled>
-                Tester l'accès direct S3
+              <button type="button" class="btn btn--danger" id="testBucketDirectBtn" disabled>
+                Tester l'accès direct au bucket
               </button>
-              <a id="openS3DirectLink" target="_blank" rel="noopener noreferrer" class="btn btn--secondary" hidden>
-                Ouvrir l'URL S3 dans un onglet
+              <a id="openBucketDirectLink" target="_blank" rel="noopener noreferrer" class="btn btn--secondary" hidden>
+                Ouvrir l'URL du bucket dans un onglet
               </a>
             </div>
 
-            <div id="s3ResultBox" class="result-box" aria-live="polite">
-              Renseignez l’URL du bucket S3 et sélectionnez un PDF.
+            <div id="bucketResultBox" class="result-box" aria-live="polite">
+              Renseignez l’URL du bucket Cloud Storage et sélectionnez un PDF.
             </div>
 
             <div class="curl-box">
               <div class="curl-box__head">
-                <span>Commande terminal équivalente (S3 direct)</span>
-                <button type="button" class="text-btn copy-curl-btn" id="copyS3Cmd" data-copy-target="curlS3Cmd" disabled>Copier</button>
+                <span>Commande terminal équivalente (bucket direct)</span>
+                <button type="button" class="text-btn copy-curl-btn" id="copyBucketCmd" data-copy-target="curlBucketCmd" disabled>Copier</button>
               </div>
-              <pre><code id="curlS3Cmd"></code></pre>
+              <pre><code id="curlBucketCmd"></code></pre>
             </div>
           </div>
         </div>
@@ -396,32 +393,32 @@
       <!-- VUE 3 : ARCHITECTURE & INTÉGRATION -->
       <section id="view-architecture" class="view" aria-labelledby="archHeading" hidden>
         <div class="section-header">
-          <span class="eyebrow">Conception &amp; Travail d'équipe</span>
-          <h1 id="archHeading">Architecture AWS S3 + CloudFront</h1>
+          <span class="eyebrow">Distribution des supports de cours</span>
+          <h1 id="archHeading">Architecture Google Cloud</h1>
           <p>
-            Vue d'ensemble du flux de distribution des supports de cours et de l'intégration entre le frontend statique et l'infrastructure AWS S3 + CloudFront.
+            L’équilibreur de charge externe <strong>educdn-lb</strong> reçoit les requêtes sur <code>http://136.82.202.219</code>. Cloud CDN est activé sur le backend bucket <strong>bibliocloud-backend</strong>.
           </p>
         </div>
 
         <div class="panel">
-          <h2>Flux de distribution sécurisée</h2>
-          <div class="arch-diagram" role="img" aria-label="Schéma : Étudiant vers CloudFront Edge Cache puis via OAC vers le bucket S3 privé">
+          <h2>Du navigateur au stockage</h2>
+          <div class="arch-diagram" role="img" aria-label="Le navigateur contacte Cloud CDN en HTTP. Si nécessaire, le service lit le fichier dans le bucket privé via IAM.">
             <div class="arch-node">
               <span class="arch-node__tag">Client</span>
-              <strong>Navigateur Étudiant</strong>
-              <p>Interface adaptative (Mobile / Tablette / Desktop)</p>
+              <strong>Navigateur</strong>
+              <p>Demande le catalogue ou un PDF à l’équilibreur de charge.</p>
             </div>
-            <div class="arch-arrow" aria-hidden="true">→ HTTPS →</div>
+            <div class="arch-arrow" aria-hidden="true">HTTP</div>
             <div class="arch-node arch-node--highlight">
-              <span class="arch-node__tag">CDN · Edge</span>
-              <strong>Amazon CloudFront</strong>
-              <p>Met les PDF en cache et les sert depuis ses points de présence.</p>
+              <span class="arch-node__tag">Cache</span>
+              <strong>Cloud CDN</strong>
+              <p>Sert la copie en cache si elle est valide. Sinon, récupère le fichier à l’origine.</p>
             </div>
-            <div class="arch-arrow" aria-hidden="true">→ OAC (SigV4) →</div>
+            <div class="arch-arrow" aria-hidden="true">IAM</div>
             <div class="arch-node arch-node--locked">
-              <span class="arch-node__tag">Origine Privée</span>
-              <strong>Amazon S3 Bucket</strong>
-              <p>Stocke HTML, CSS, JS, JSON et PDF. Accès direct public : <code>403 Refusé</code></p>
+              <span class="arch-node__tag">Origine privée</span>
+              <strong>Cloud Storage</strong>
+              <p>Le bucket <code>bibliocloud-cours-prive</code> contient les fichiers du site et les PDF à Paris (<code>europe-west9</code>).</p>
             </div>
           </div>
         </div>
@@ -430,19 +427,18 @@
           <div class="panel">
             <h2>Application statique</h2>
             <ul class="check-list">
-              <li><strong>Design system &amp; thème clair/sombre</strong> avec variables CSS et contraste élevé.</li>
-              <li><strong>Interface adaptative</strong> : grille 3 colonnes (desktop), 2 colonnes (tablette), 1 colonne + tiroir latéral et barre inférieure (mobile).</li>
-              <li><strong>Navigation complète</strong> : onglets par hash (<code>#catalogue</code>, <code>#cdn-lab</code>, <code>#architecture</code>), fil d'Ariane dynamique, recherche rapide (<code>/</code> ou <code>Ctrl+K</code>), filtres combinables et aperçu PDF modal.</li>
-              <li><strong>Publication</strong> du contenu de <code>public/</code> dans le bucket S3.</li>
+              <li>L’interface adapte la grille et les filtres à la largeur de l’écran. Les favoris et le thème restent dans le navigateur.</li>
+              <li>Les trois vues partagent le même fichier <code>index.html</code>. Appuyez sur <code>/</code> ou <code>Ctrl+K</code> pour rechercher un support.</li>
+              <li>Le générateur Python parcourt <code>public/supports/</code> et écrit les chemins des PDF dans <code>data/catalog.json</code>.</li>
             </ul>
           </div>
 
           <div class="panel">
             <h2>Intégration du catalogue et du CDN</h2>
             <ul class="check-list">
-              <li><strong>Catalogue généré</strong> à partir de <code>public/supports/</code> avec <code>python3 generate_catalog.py</code>. L’interface et l’inspecteur lisent <code>data/catalog.json</code>.</li>
-              <li><strong>En-têtes CORS et cache</strong> : depuis une autre origine, CloudFront doit autoriser les requêtes du site et exposer <code>X-Cache</code>, <code>Age</code> et <code>X-Amz-Cf-Pop</code> pour l’inspecteur.</li>
-              <li><strong>Root Object</strong> : configurez <code>index.html</code> comme <em>Default root object</em> de la distribution CloudFront.</li>
+              <li>Le contenu de <code>public/</code> est publié à la racine du bucket. L’adresse du site se termine par <code>/index.html</code>.</li>
+              <li>Le compte de service dispose d’un droit de lecture via IAM. Les PDF sont publics via le CDN, tandis que le bucket refuse la lecture anonyme directe.</li>
+              <li>L’inspecteur mesure la durée de chaque requête et affiche les en-têtes accessibles au navigateur. Une erreur CORS ne prouve pas un refus HTTP.</li>
             </ul>
           </div>
         </div>
@@ -453,8 +449,8 @@
   <!-- Pied de page -->
   <footer class="footer">
     <div class="footer__inner">
-      <span>BiblioCloud · Master S3 Cloud Computing</span>
-      <span>Distribution AWS S3 (Privé) + CloudFront CDN</span>
+      <span>BiblioCloud · Master IISE · Cloud Computing</span>
+      <span>Google Cloud Storage privé + Cloud CDN</span>
     </div>
   </footer>
 
@@ -481,9 +477,6 @@
       <div class="modal__body">
         <iframe id="pdfPreviewFrame" title="Aperçu du support de cours PDF"></iframe>
       </div>
-      <p id="pdfModalDownloadError" class="alert alert--warning download-error" role="alert" hidden>
-        Le téléchargement a échoué. Vous pouvez ouvrir le PDF dans un nouvel onglet.
-      </p>
       <div class="modal__footer">
         <a id="pdfModalOpen" class="btn btn--secondary btn--sm" target="_blank" rel="noopener noreferrer">Ouvrir le PDF dans un nouvel onglet</a>
         <button type="button" id="pdfModalTestCdnBtn" class="btn btn--secondary btn--sm">

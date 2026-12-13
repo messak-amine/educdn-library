@@ -21,10 +21,11 @@
     },
     sort: "title-asc",
     viewMode: localStorage.getItem(STORAGE_KEYS.viewMode) || "grid",
-    cfBaseUrl: "",
-    s3BaseUrl: "",
-    cfTesting: false,
-    cfLogs: [],
+    cdnBaseUrl: "",
+    bucketBaseUrl: "",
+    cdnTesting: false,
+    cdnLogs: [],
+    lastCdnTarget: null,
     activeModalCourse: null,
     previewTrigger: null
   };
@@ -38,8 +39,11 @@
     initTheme();
     bindEvents();
     syncRouteFromHash();
-    els.cfgCloudFrontUrl.value = CFG.cloudFrontBaseUrl || "";
-    els.cfgS3Url.value = CFG.s3DirectBaseUrl || "";
+    els.cfgCdnUrl.value = CFG.cdnBaseUrl || "";
+    els.cfgBucketUrl.value = CFG.bucketBaseUrl || "";
+    els.cdnOriginText.textContent = window.location.origin === CFG.cdnBaseUrl
+      ? `Cloud CDN · ${window.location.host}`
+      : `Origine du site · ${window.location.host || "locale"}`;
     updateEndpoints();
 
     if (window.location.protocol === "file:") {
@@ -60,14 +64,14 @@
       "breadcrumbs", "cdnOriginText", "fileProtocolNotice", "quickFilterList",
       "countAll", "countFavorites", "moduleFilterList", "resetFiltersBtn",
       "typeFilterGroup", "statTotalDocs", "statTotalModules", "resultCount",
-      "activeFiltersBar", "sortSelect", "catalogDownloadError",
-      "coursesContainer", "emptyState", "emptyResetBtn", "cfgCloudFrontUrl",
-      "cfgS3Url", "cfgTargetPdf", "cacheBusterToggle", "runPairTestBtn",
-      "runSingleCfBtn", "clearCfLogsBtn", "cfLogBody", "curlCfCmd", "copyCfCmd",
-      "testS3DirectBtn", "openS3DirectLink", "s3ResultBox", "curlS3Cmd", "copyS3Cmd",
+      "activeFiltersBar", "sortSelect",
+      "coursesContainer", "emptyState", "emptyResetBtn", "cfgCdnUrl",
+      "cfgBucketUrl", "cfgTargetPdf", "cacheBusterToggle", "runPairTestBtn",
+      "runSingleCdnBtn", "clearCdnLogsBtn", "cdnLogBody", "curlCdnCmd", "copyCdnCmd",
+      "testBucketDirectBtn", "openBucketDirectLink", "bucketResultBox", "curlBucketCmd", "copyBucketCmd",
       "pdfModal", "pdfModalBackdrop", "pdfModalClose", "pdfModalTitle",
       "pdfModalMeta", "pdfModalDownload", "pdfPreviewFrame", "pdfModalOpen",
-      "pdfModalDownloadError", "pdfModalTestCdnBtn"
+      "pdfModalTestCdnBtn"
     ];
     ids.forEach((id) => {
       els[id] = document.getElementById(id);
@@ -197,39 +201,39 @@
     // Modale PDF
     els.pdfModalClose.addEventListener("click", closePdfModal);
     els.pdfModalBackdrop.addEventListener("click", closePdfModal);
-    els.pdfModalDownload.addEventListener("click", downloadPdf);
     els.pdfModalTestCdnBtn.addEventListener("click", () => {
       els.cfgTargetPdf.value = state.activeModalCourse.path;
-      updateCurlCommands();
+      resetCdnLogs();
       closePdfModal();
       navigateTo("cdn-lab");
     });
 
     // Inspecteur CDN
-    els.cfgCloudFrontUrl.addEventListener("input", () => {
+    els.cfgCdnUrl.addEventListener("input", () => {
       updateEndpoints();
-      renderCourses();
+      resetCdnLogs();
     });
-    els.cfgS3Url.addEventListener("input", updateEndpoints);
-    els.cfgTargetPdf.addEventListener("change", updateCurlCommands);
+    els.cfgBucketUrl.addEventListener("input", updateEndpoints);
+    els.cfgTargetPdf.addEventListener("change", resetCdnLogs);
 
-    els.runPairTestBtn.addEventListener("click", () => runCloudFrontTest(2));
-    els.runSingleCfBtn.addEventListener("click", () => runCloudFrontTest(1));
-    els.clearCfLogsBtn.addEventListener("click", () => {
-      state.cfLogs = [];
-      renderCfLogs();
-    });
-    els.testS3DirectBtn.addEventListener("click", runS3DirectTest);
+    els.runPairTestBtn.addEventListener("click", () => runCdnTest(2));
+    els.runSingleCdnBtn.addEventListener("click", () => runCdnTest(1));
+    els.clearCdnLogsBtn.addEventListener("click", resetCdnLogs);
+    els.testBucketDirectBtn.addEventListener("click", runBucketDirectTest);
 
     document.querySelectorAll(".copy-curl-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", async () => {
         const target = document.getElementById(btn.dataset.copyTarget);
-        if (!target) return;
-        navigator.clipboard?.writeText(target.textContent).then(() => {
-          const old = btn.textContent;
+        const old = "Copier";
+        try {
+          await navigator.clipboard.writeText(target.textContent);
           btn.textContent = "Copié !";
-          setTimeout(() => { btn.textContent = old; }, 1400);
-        }).catch(() => {});
+        } catch {
+          // Sur le site en HTTP, le presse-papiers peut être indisponible.
+          window.getSelection().selectAllChildren(target);
+          btn.textContent = "Ctrl+C / ⌘C";
+        }
+        setTimeout(() => { btn.textContent = old; }, 1800);
       });
     });
   }
@@ -272,8 +276,8 @@
   function renderBreadcrumbs() {
     const labels = {
       catalogue: "Catalogue",
-      "cdn-lab": "Démo CDN (Miss / Hit & S3)",
-      architecture: "Architecture AWS"
+      "cdn-lab": "Démo CDN",
+      architecture: "Architecture Google Cloud"
     };
     const parts = [
       `<a href="#catalogue">Accueil</a>`,
@@ -468,7 +472,7 @@
     els.emptyState.hidden = total === 0 || filtered.length > 0;
 
     filtered.forEach((course) => {
-      const pdfUrl = buildPdfUrl(course.path, state.cfBaseUrl);
+      const pdfUrl = buildPdfUrl(course.path);
       const isFav = state.favorites.has(course.path);
 
       const card = document.createElement("article");
@@ -496,7 +500,6 @@
 
       card.querySelector(".fav-btn").addEventListener("click", () => toggleFavorite(course.path));
       card.querySelector(".preview-btn").addEventListener("click", (event) => openPdfModal(course, event.currentTarget));
-      card.querySelector("a[download]").addEventListener("click", downloadPdf);
       els.coursesContainer.appendChild(card);
     });
   }
@@ -516,13 +519,12 @@
   function openPdfModal(course, trigger) {
     state.activeModalCourse = course;
     state.previewTrigger = trigger;
-    const url = buildPdfUrl(course.path, state.cfBaseUrl);
+    const url = buildPdfUrl(course.path);
     els.pdfModalMeta.textContent = `${course.module} · ${course.category}`;
     els.pdfModalTitle.textContent = course.title;
     els.pdfModalDownload.href = url;
     els.pdfModalDownload.download = course.path.split("/").pop();
     els.pdfModalOpen.href = url;
-    els.pdfModalDownloadError.hidden = true;
     els.pdfPreviewFrame.src = url;
     els.pdfModal.hidden = false;
     els.pdfModalClose.focus();
@@ -536,29 +538,7 @@
     state.previewTrigger = null;
   }
 
-  async function downloadPdf(event) {
-    const link = event.currentTarget;
-    const error = link === els.pdfModalDownload ? els.pdfModalDownloadError : els.catalogDownloadError;
-    error.hidden = true;
-    if (link.origin === window.location.origin) return;
-
-    // L'attribut download seul ne déclenche pas de téléchargement depuis une autre origine.
-    event.preventDefault();
-    try {
-      const response = await fetch(link.href);
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const objectUrl = URL.createObjectURL(await response.blob());
-      const download = document.createElement("a");
-      download.href = objectUrl;
-      download.download = link.download;
-      download.click();
-      setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
-    } catch {
-      error.hidden = false;
-    }
-  }
-
-  /* ================= Inspecteur CDN & Test S3 ================= */
+  /* ================= Inspecteur CDN & Test du bucket ================= */
   function populateCdnLabSelects() {
     state.courses.forEach((course) => {
       els.cfgTargetPdf.add(new Option(`${course.module} — ${course.title}`, course.path));
@@ -586,42 +566,42 @@
   }
 
   function updateEndpoints() {
-    state.cfBaseUrl = readBaseUrl(els.cfgCloudFrontUrl);
-    state.s3BaseUrl = readBaseUrl(els.cfgS3Url);
-    els.cdnOriginText.textContent = state.cfBaseUrl
-      ? `CloudFront : ${state.cfBaseUrl}`
-      : `Origine active (${window.location.host || "locale"})`;
+    state.cdnBaseUrl = readBaseUrl(els.cfgCdnUrl);
+    state.bucketBaseUrl = readBaseUrl(els.cfgBucketUrl);
     updateCurlCommands();
   }
 
   function updateCurlCommands() {
     const path = els.cfgTargetPdf.value;
-    const cfTarget = path && els.cfgCloudFrontUrl.validity.valid && buildPdfUrl(path, state.cfBaseUrl);
-    const s3Target = path && state.s3BaseUrl && buildPdfUrl(path, state.s3BaseUrl);
-    const previousS3Target = els.openS3DirectLink.href;
+    const cdnTarget = state.lastCdnTarget ||
+      (path && els.cfgCdnUrl.validity.valid && buildPdfUrl(path, state.cdnBaseUrl));
+    const bucketTarget = path && state.bucketBaseUrl && buildPdfUrl(path, state.bucketBaseUrl);
+    const previousBucketTarget = els.openBucketDirectLink.href;
 
-    els.cfgTargetPdf.disabled = !path;
-    els.runPairTestBtn.disabled = els.runSingleCfBtn.disabled = !cfTarget || state.cfTesting;
-    els.copyCfCmd.disabled = !cfTarget;
-    els.testS3DirectBtn.disabled = els.copyS3Cmd.disabled = !s3Target;
-    els.openS3DirectLink.hidden = !s3Target;
+    els.cfgTargetPdf.disabled = !path || state.cdnTesting;
+    els.cfgCdnUrl.disabled = els.clearCdnLogsBtn.disabled = state.cdnTesting;
+    els.pdfModalTestCdnBtn.disabled = state.cdnTesting;
+    els.runPairTestBtn.disabled = els.runSingleCdnBtn.disabled = !cdnTarget || state.cdnTesting;
+    els.copyCdnCmd.disabled = !cdnTarget;
+    els.testBucketDirectBtn.disabled = els.copyBucketCmd.disabled = !bucketTarget;
+    els.openBucketDirectLink.hidden = !bucketTarget;
 
-    els.curlCfCmd.textContent = cfTarget
-      ? `curl -sS -D - -o /dev/null ${quoteUrl(cfTarget)}`
-      : "Sélectionnez un PDF et vérifiez l’URL CloudFront.";
-    els.curlS3Cmd.textContent = s3Target
-      ? `curl -i ${quoteUrl(s3Target)}`
-      : "Sélectionnez un PDF et renseignez l’URL S3.";
+    els.curlCdnCmd.textContent = cdnTarget
+      ? `curl -sS -D - -o /dev/null ${quoteUrl(cdnTarget)}`
+      : "Sélectionnez un PDF et vérifiez l’URL Cloud CDN.";
+    els.curlBucketCmd.textContent = bucketTarget
+      ? `curl -i ${quoteUrl(bucketTarget)}`
+      : "Sélectionnez un PDF et renseignez l’URL du bucket.";
 
-    if (s3Target) {
-      els.openS3DirectLink.href = s3Target;
+    if (bucketTarget) {
+      els.openBucketDirectLink.href = bucketTarget;
     } else {
-      els.openS3DirectLink.removeAttribute("href");
+      els.openBucketDirectLink.removeAttribute("href");
     }
-    if (!s3Target || s3Target.href !== previousS3Target) {
-      els.s3ResultBox.textContent = s3Target
+    if (!bucketTarget || bucketTarget.href !== previousBucketTarget) {
+      els.bucketResultBox.textContent = bucketTarget
         ? "Lancez le test pour vérifier le statut HTTP de la réponse."
-        : "Renseignez l’URL du bucket S3 et sélectionnez un PDF.";
+        : "Renseignez l’URL du bucket Cloud Storage et sélectionnez un PDF.";
     }
   }
 
@@ -629,106 +609,113 @@
     return `'${url.href.replace(/'/g, "'\\''")}'`;
   }
 
-  async function runCloudFrontTest(requestCount) {
-    const target = buildPdfUrl(els.cfgTargetPdf.value, state.cfBaseUrl);
+  function resetCdnLogs() {
+    state.lastCdnTarget = null;
+    state.cdnLogs = [];
+    renderCdnLogs();
+    updateCurlCommands();
+  }
+
+  async function runCdnTest(requestCount) {
+    const target = buildPdfUrl(els.cfgTargetPdf.value, state.cdnBaseUrl);
     if (requestCount === 2 && els.cacheBusterToggle.checked) {
       target.searchParams.set("demo", Date.now());
     }
-    state.cfTesting = true;
+    state.lastCdnTarget = target;
+    state.cdnTesting = true;
     updateCurlCommands();
     try {
       for (let i = 0; i < requestCount; i += 1) {
-        await runCloudFrontFetch(target);
+        await runCdnFetch(target);
       }
     } finally {
-      state.cfTesting = false;
+      state.cdnTesting = false;
       updateCurlCommands();
     }
   }
 
-  async function runCloudFrontFetch(targetUrl) {
+  // Même convention que le rapport de monitoring, uniquement pour le CDN configuré.
+  function estimateCache(response) {
+    if (response.status !== 200 || new URL(response.url).origin !== CFG.cdnBaseUrl) {
+      return "Indéterminé";
+    }
+    const age = response.headers.get("Age");
+    if (age !== null) return /^\d+$/.test(age) ? "HIT probable" : "Indéterminé";
+    // En CORS, l’absence d’un en-tête peut simplement signifier qu’il est masqué.
+    return response.type === "cors" ? "Indéterminé" : "MISS probable";
+  }
+
+  async function runCdnFetch(targetUrl) {
     const started = performance.now();
     let entry;
-
     try {
-      const res = await fetch(targetUrl, { method: "GET", cache: "no-store" });
-      const elapsed = Math.round(performance.now() - started);
-      const xCache = res.headers.get("x-cache");
-      const age = res.headers.get("age");
-      const pop = res.headers.get("x-amz-cf-pop");
-
+      const res = await fetch(targetUrl, { cache: "no-store", credentials: "omit" });
       await res.arrayBuffer();
-
       entry = {
-        index: state.cfLogs.length + 1,
         status: `${res.status} ${res.statusText}`.trim(),
         ok: res.ok,
-        xCache: xCache || "Absent ou non exposé",
-        age: age ?? "—",
-        latency: `${elapsed} ms`,
-        info: pop || "Vérifiez les en-têtes avec curl."
+        cache: estimateCache(res),
+        age: res.headers.get("Age") ?? "—",
+        cacheControl: res.headers.get("Cache-Control") ?? "—"
       };
-    } catch (err) {
-      const elapsed = Math.round(performance.now() - started);
+    } catch {
       entry = {
-        index: state.cfLogs.length + 1,
-        status: "Erreur réseau",
+        status: "Réseau ou CORS",
         ok: false,
-        xCache: "—",
+        cache: "Indéterminé",
         age: "—",
-        latency: `${elapsed} ms`,
-        info: err.message || "Échec fetch (vérifiez HTTP / CORS)"
+        cacheControl: "—"
       };
     }
 
-    state.cfLogs.push(entry);
-    renderCfLogs();
+    entry.latency = `${Math.round(performance.now() - started)} ms`;
+    state.cdnLogs.push(entry);
+    renderCdnLogs();
   }
 
-  function renderCfLogs() {
-    if (!state.cfLogs.length) {
-      els.cfLogBody.innerHTML = `<tr class="log-table__empty"><td colspan="6">Aucune requête envoyée. Cliquez sur « Lancer 2 requêtes successives ».</td></tr>`;
+  function renderCdnLogs() {
+    if (!state.cdnLogs.length) {
+      els.cdnLogBody.innerHTML = `<tr class="log-table__empty"><td colspan="6">Aucune requête envoyée. Cliquez sur « Lancer 2 requêtes successives ».</td></tr>`;
       return;
     }
 
-    els.cfLogBody.innerHTML = state.cfLogs.map((row) => {
-      const isHit = /hit/i.test(row.xCache);
-      const isMiss = /miss/i.test(row.xCache);
-      const cachePillClass = isHit ? "pill--success" : (isMiss ? "pill--warning" : "pill--info");
+    els.cdnLogBody.innerHTML = state.cdnLogs.map((row, index) => {
+      const cachePillClass = row.cache === "HIT probable" ? "pill--success"
+        : row.cache === "MISS probable" ? "pill--warning" : "pill--info";
       return `
         <tr>
-          <td>#${row.index}</td>
+          <td>#${index + 1}</td>
           <td><span class="pill ${row.ok ? "pill--success" : "pill--danger"}">${escapeHtml(row.status)}</span></td>
-          <td><span class="pill ${cachePillClass}">${escapeHtml(row.xCache)}</span></td>
+          <td><span class="pill ${cachePillClass}">${row.cache}</span></td>
           <td>${escapeHtml(String(row.age))}</td>
           <td>${escapeHtml(row.latency)}</td>
-          <td>${escapeHtml(row.info)}</td>
+          <td>${escapeHtml(row.cacheControl)}</td>
         </tr>
       `;
     }).join("");
   }
 
-  async function runS3DirectTest() {
-    const s3Url = els.openS3DirectLink.href;
-    els.s3ResultBox.innerHTML = `<p>Requête directe vers <code>${escapeHtml(s3Url)}</code> en cours...</p>`;
+  async function runBucketDirectTest() {
+    const bucketUrl = els.openBucketDirectLink.href;
+    els.bucketResultBox.innerHTML = `<p>Requête directe vers <code>${escapeHtml(bucketUrl)}</code> en cours...</p>`;
 
     try {
-      const res = await fetch(s3Url, { method: "GET", mode: "cors", cache: "no-store" });
-      if (s3Url !== els.openS3DirectLink.href) return;
+      const res = await fetch(bucketUrl, { cache: "no-store", credentials: "omit" });
+      if (bucketUrl !== els.openBucketDirectLink.href) return;
       if (res.status === 403) {
-        els.s3ResultBox.innerHTML = `
+        els.bucketResultBox.innerHTML = `
           <p><span class="pill pill--danger">HTTP 403 Forbidden</span> — Accès direct au PDF refusé.</p>
         `;
       } else {
-        els.s3ResultBox.innerHTML = `
+        els.bucketResultBox.innerHTML = `
           <p><span class="pill pill--warning">HTTP ${res.status}</span> — Un statut 403 est attendu pour ce test.</p>
         `;
       }
     } catch {
-      if (s3Url !== els.openS3DirectLink.href) return;
-      els.s3ResultBox.innerHTML = `
+      if (bucketUrl !== els.openBucketDirectLink.href) return;
+      els.bucketResultBox.innerHTML = `
         <p><span class="pill pill--warning">Statut HTTP indisponible</span> — La requête a échoué (réseau ou CORS).</p>
-        <p>Ouvrez l’URL S3 dans un onglet ou utilisez la commande <code>curl</code> pour vérifier la réponse directe.</p>
+        <p>Ouvrez l’URL du bucket dans un onglet ou utilisez la commande <code>curl</code> pour vérifier la réponse directe.</p>
       `;
     }
   }

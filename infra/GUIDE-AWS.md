@@ -1,74 +1,43 @@
-# Guide pas à pas — Déploiement réel sur AWS (S3 + CloudFront)
+# Variante AWS avec Amazon S3 et CloudFront
 
-Ce guide explique comment déployer **`frontend/`** sur un vrai compte AWS pour réaliser la branche **`feature/cdn`** et valider tous les critères du **Mini-projet N° 2**.
+Le site de l’équipe est hébergé sur [Google Cloud](../README.md). Cette variante décrit comment distribuer les mêmes fichiers statiques avec CloudFront et un bucket S3 privé. Elle reste indépendante du déploiement universitaire. Vérifiez les permissions et les tarifs de votre compte ou de votre laboratoire AWS avant de créer des ressources.
 
----
+## Créer l’infrastructure
 
-## Étape 0 : Obtenir un accès AWS (gratuit pour étudiant)
+Choisissez une seule des deux méthodes.
 
-Vous avez deux possibilités :
-1. **AWS Academy Learner Lab** (recommandé si votre université/professeur vous donne un accès) : aucune carte bancaire requise, cliquez simplement sur **Start Lab** puis sur le bouton vert **AWS** pour ouvrir la Console.
-2. **Compte AWS Free Tier personnel** : inscrivez-vous sur [aws.amazon.com/free](https://aws.amazon.com/free). S3 (5 Go) et CloudFront (1 To/mois gratuit) sont inclus dans l'offre gratuite / *Always Free*.
+### Avec CloudFormation
 
----
+1. Dans **CloudFormation**, sélectionnez **Create stack** puis **With new resources (standard)**.
+2. Choisissez **Upload a template file** et importez [cloudfront-template.yaml](cloudfront-template.yaml).
+3. Nommez la pile, par exemple `bibliocloud-cdn`, vérifiez les paramètres et validez.
+4. Une fois le statut `CREATE_COMPLETE` atteint, relevez `BucketName`, `S3DirectBaseUrl`, `CloudFrontUrl` et `CloudFrontDistributionId` dans **Outputs**.
 
-## Étape 1 : Créer l'infrastructure sur la Console AWS
+### Depuis les consoles S3 et CloudFront
 
-### Méthode rapide (recommandée) : via AWS CloudFormation (1 fichier)
-1. Ouvrez la **Console AWS** → recherchez **CloudFormation**.
-2. Cliquez sur **Create stack** → **With new resources (standard)**.
-3. Choisissez **Upload a template file** et sélectionnez [`infra/cloudfront-template.yaml`](cloudfront-template.yaml).
-4. Donnez un nom de stack (ex. `bibliocloud-cdn`) → **Next** → **Next** → cochez *Acknowledge* si demandé → **Submit**.
-5. Patientez 3 à 5 minutes jusqu'au statut `CREATE_COMPLETE`.
-6. Dans l'onglet **Outputs**, notez :
-   - `BucketName`
-   - `S3DirectBaseUrl`
-   - `CloudFrontUrl`
+1. Créez un bucket S3 avec un nom unique, par exemple dans la région `eu-west-3`. Gardez les quatre options **Block all public access** activées.
+2. Dans **CloudFront**, créez une distribution et sélectionnez le bucket S3 comme origine, avec son point d’accès REST. Activez **Origin Access Control** (OAC) avec **Sign requests**.
+3. Choisissez **Redirect HTTP to HTTPS**, la politique de cache **CachingOptimized** et l’objet racine `index.html`.
+4. Autorisez la distribution à lire les objets dans les permissions du bucket. Utilisez la politique proposée par CloudFront ou adaptez le [modèle de politique S3](s3-bucket-policy-oac.json) en remplaçant le nom du bucket, l’identifiant du compte et celui de la distribution. La condition `AWS:SourceArn` limite cet accès à la distribution choisie.
 
-### Méthode manuelle (Console S3 + CloudFront)
-Si vous préférez tout faire à la main dans la Console :
-1. **Bucket S3 privé** :
-   - Service **S3** → **Create bucket** (ex. `bibliocloud-cours-master-s3`, région `eu-west-3`).
-   - Laissez **Block all public access** activé (toutes les 4 cases cochées).
-   - Créez le bucket.
-2. **Distribution CloudFront + OAC** :
-   - Service **CloudFront** → **Create distribution**.
-   - **Origin domain** : sélectionnez votre bucket S3.
-   - **Origin access** : choisissez **Origin access control settings (recommended)** → **Create new OAC** (laissez *Sign requests* par défaut).
-   - **Viewer protocol policy** : **Redirect HTTP to HTTPS**.
-   - **Cache policy** : **CachingOptimized**.
-   - **Default root object** (en bas) : saisissez `index.html`.
-   - Cliquez sur **Create distribution**, puis copiez la **Bucket Policy** proposée dans la bannière bleue (ou utilisez [`infra/s3-bucket-policy-oac.json`](s3-bucket-policy-oac.json)) et collez-la dans **S3 → votre bucket → Permissions → Bucket policy**.
+## Publier une copie du site
 
----
+Préparez une copie de [`public/`](../public/) pour cet essai. Dans sa copie de [`config.js`](../public/config.js), laissez `cdnBaseUrl` vide pour utiliser l’origine du site et indiquez l’URL régionale du bucket S3 dans `bucketBaseUrl`. Ces paramètres servent à la démo. Les textes et le schéma de l’application décrivent toujours Google Cloud.
 
-## Étape 2 : Envoyer le dossier `frontend/` dans S3
+Dans **S3 → Upload**, envoyez le **contenu** de cette copie à la racine du bucket. Vérifiez la présence de `index.html`, `favicon.ico`, `config.js`, `css/styles.css`, `js/app.js`, `data/catalog.json` et de toute l’arborescence `supports/`. Conservez les noms des fichiers et des dossiers, y compris les accents et les espaces.
 
-1. Ouvrez votre bucket dans la Console **S3**.
-2. Cliquez sur **Upload**.
-3. Glissez-déposez **le contenu** du dossier `frontend/` (pas le dossier `frontend/` lui-même, mais directement `index.html`, `config.js`, `css/`, `js/`, `data/`, `pdfs/`) pour que `index.html` soit à la racine du bucket.
-4. Avant ou après l'envoi, modifiez [`frontend/config.js`](../frontend/config.js) en remplaçant `s3DirectBaseUrl` par votre vraie URL S3 (ex. `https://votre-bucket.s3.eu-west-3.amazonaws.com`), puis ré-envoyez `config.js`.
-   - Laissez `cloudFrontBaseUrl: ""` car le site est hébergé directement sur CloudFront.
+## Vérifier les réponses
 
----
-
-## Étape 3 : Tester et démontrer devant le professeur
-
-### 1. En ligne de commande (preuve officielle `Miss` → `Hit` et `403`)
-Depuis `educdn-library/`, exécutez le script [`infra/verify-cdn.ps1`](verify-cdn.ps1) avec vos vraies URLs :
+Ouvrez l’URL HTTPS de la distribution et consultez un PDF du catalogue. Sous Windows, depuis la racine du dépôt, lancez [verify-cdn.ps1](verify-cdn.ps1) avec les URL de cette distribution et de son bucket.
 
 ```powershell
 .\infra\verify-cdn.ps1 `
   -CloudFrontUrl "https://VOTRE-ID.cloudfront.net" `
   -S3Url "https://VOTRE-BUCKET.s3.eu-west-3.amazonaws.com" `
-  -PdfPath "pdfs/cloud-02-tp-cdn-cache.pdf"
+  -PdfPath "supports/Big Data/Cours/Introduction au Big Data.pdf"
 ```
 
-> **Astuce soutenance :** avec la politique `CachingOptimized`, CloudFront met le PDF en cache dès la première requête et ignore les paramètres `?demo=...`. Pour rejouer un vrai `Miss` puis `Hit` devant le jury :
-> - soit choisissez un autre PDF de `pdfs/` pas encore ouvert (ex. `pdfs/net-01-http-cache-tls.pdf`),
-> - soit créez une **Invalidation** (`/*` ou `/pdfs/*`) dans **CloudFront → Invalidations** juste avant la démo.
+Le script envoie deux requêtes `HEAD` à CloudFront puis une requête anonyme au même objet sur S3. Donnez un chemin de [`catalog.json`](../public/data/catalog.json) sans encodage préalable.
 
-### 2. Dans le navigateur
-- Ouvrez `https://VOTRE-ID.cloudfront.net` : toute l'interface BiblioCloud s'affiche et les PDF s'ouvrent / se téléchargent via CloudFront.
-- Ouvrez l'onglet **Démo CDN** dans le menu : comme le site est sur CloudFront (même origine), le tableau lit directement `X-Cache: Miss from cloudfront` puis `Hit from cloudfront` (après invalidation ou sur un PDF neuf), et le test S3 direct prouve le refus d'accès.
-- Ouvrez `https://VOTRE-BUCKET.s3.eu-west-3.amazonaws.com/pdfs/cloud-01-s3-cloudfront-oac.pdf` dans un onglet : S3 affiche `<Code>AccessDenied</Code>`.
+- Via CloudFront, vérifiez le statut `200`, le type `application/pdf` et les en-têtes `X-Cache`, `Age` et `X-Amz-Cf-Pop`. Un objet déjà en cache peut produire un `Hit` dès la première requête. La politique **CachingOptimized** ignore les paramètres de requête dans la clé de cache.
+- En accès direct, un statut `403` est attendu pour un objet privé. Si le navigateur bloque la lecture de la réponse à cause de CORS, vérifiez le statut avec le script. Une erreur CORS seule ne démontre pas un refus d’accès.

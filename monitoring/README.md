@@ -1,67 +1,45 @@
-## Résultats expérimentaux — Monitoring
+# Mesures de performance de BiblioCloud
 
-**Auteur :** Anass Lazar  
-**Branche :** feature/monitoring  
-**Projet :** BiblioCloud  
-**Date des tests :** 13 décembre 2026
+Anass Lazar a réalisé cette expérience le 13 décembre 2026 sur la branche `feature/monitoring`. Les [mesures brutes](results.csv) et le [rapport Excel](Monitoring_BiblioCloud.xlsx) conservent les résultats de cette campagne.
 
-### 1. Objectifs
+## Protocole
 
-- Vérifier la disponibilité de la plateforme.
-- Évaluer les performances de Google Cloud CDN.
-- Analyser les réponses Cache HIT et Cache MISS.
-- Vérifier la restriction d'accès au bucket Cloud Storage.
-- Automatiser les tests avec Python.
+Le script envoie dix paires de requêtes GET via Cloud CDN pour le même PDF de 715 octets, *Introduction au Big Data*. Chaque paire utilise deux fois la même URL avec une nouvelle valeur du paramètre `demo`. L’effet de ce paramètre dépend de la clé de cache configurée. La première requête d’une paire peut déjà trouver le fichier en cache.
 
-### 2. Résultats obtenus
+Trois contrôles complètent ces vingt requêtes. Le catalogue a répondu avec le code HTTP 200, l’accès anonyme au PDF directement dans Cloud Storage avec le code 403 et la demande d’un objet inexistant via le CDN avec le code 404.
+
+Le champ `headers_ms` mesure le délai jusqu’à la réception des en-têtes HTTP. Les résultats ci-dessous utilisent `total_ms`, le temps mesuré côté client jusqu’à la fin de la lecture du fichier.
+
+## Résultats de la campagne
 
 | Indicateur | Résultat |
 |---|---:|
-| Nombre total de tests HTTP | 23 |
-| Nombre de requêtes CDN | 20 |
-| Cache HIT probable | 19 |
-| Cache MISS probable | 1 |
-| Cache Hit Ratio estimé | 95 % |
-| Temps total moyen HIT | 92,17 ms |
-| Temps total médian HIT | 86,87 ms |
-| Temps total MISS observé | 185,85 ms |
-| Temps économisé | 93,68 ms |
-| Réduction observée du temps total | 50,41 % |
+| Requêtes PDF via le CDN | 20 |
+| HIT probables | 19 |
+| MISS probable | 1 |
+| Taux de HIT estimé | 95 % |
+| Temps moyen des HIT probables | 92,17 ms |
+| Temps médian des HIT probables | 86,87 ms |
+| Temps du seul MISS probable | 185,85 ms |
+| Écart observé | 93,68 ms |
+| Réduction relative observée | 50,41 % |
 
-### 3. Tests fonctionnels et de sécurité
+Pour les réponses HTTP 200 du PDF, le rapport classe un en-tête `Age` présent comme un HIT probable et son absence comme un MISS probable. Deux réponses avaient un âge de zéro seconde. Cette valeur est ambiguë, tout comme l’absence de l’en-tête. Seuls des renseignements supplémentaires, par exemple les journaux du répartiteur de charge, permettraient de confirmer le comportement de Cloud CDN.
 
-| Test | Code HTTP | Résultat |
-|---|---:|---|
-| Disponibilité du catalogue | 200 | Réussi |
-| Requête PDF via CDN | 200 | Réussi |
-| Accès anonyme direct au bucket | 403 | Accès refusé |
-| Objet inexistant | 404 | Erreur attendue |
+La réduction observée compare la moyenne des 19 HIT probables au seul MISS probable, les deux via le CDN. L’expérience porte sur un petit fichier et reste sensible aux variations du réseau. Elle ne mesure pas directement le gain par rapport à un téléchargement sans CDN et ne garantit pas ces performances pour les autres documents.
 
-### 4. Analyse des performances
+## Relancer les tests
 
-Les résultats expérimentaux montrent que les réponses identifiées comme Cache HIT présentent un temps total moyen inférieur au temps mesuré lors du Cache MISS.
+Depuis la racine du dépôt, Python 3 suffit. Sous Windows, remplacez `python3` par `py -3`.
 
-La réduction observée du temps total est de 50,41 %.
+```sh
+python3 monitoring/monitor.py --pairs 10
+```
 
-### 5. Fichiers livrés
+Le script accepte de 1 à 50 paires et crée un nouveau fichier horodaté `monitoring/results-*.csv`. Pour un contrôle rapide, vous pouvez choisir un nom de fichier qui n’existe pas encore.
 
-- monitor.py : automatisation des tests HTTP.
-- results.csv : résultats expérimentaux bruts.
-- Monitoring_BiblioCloud.xlsx : analyse statistique et graphiques.
-- README.md : documentation technique.
+```sh
+python3 monitoring/monitor.py --pairs 1 --output controle.csv
+```
 
-### 6. Limites expérimentales
-
-Le taux de HIT de 95 % concerne uniquement les 20 requêtes CDN réalisées pendant cette expérience.
-
-La comparaison repose sur 19 HIT probables et un seul MISS probable. La classification repose sur l'en-tête HTTP Age et doit être confirmée par les journaux Google Cloud.
-
-La réponse PDF testée possède une taille de 715 octets. Des tests sur des fichiers plus volumineux sont nécessaires.
-
-Cette expérience compare les réponses HIT et MISS via le CDN et non deux architectures distinctes avec et sans CDN.
-
-### 7. Conclusion
-
-Les tests confirment la disponibilité de la plateforme et le refus d'accès anonyme direct à l'objet testé dans le bucket privé.
-
-Les mesures indiquent un bénéfice potentiel du cache CDN. Des mesures complémentaires permettront de confirmer ce gain de performance.
+Le script refuse d’écraser un fichier existant et ne modifie jamais le classeur. Il exclut du taux estimé les échecs de transfert, les statuts autres que 200, les valeurs `Age` invalides et les trois contrôles. La vérification de l’accès direct vient de Python et reste indépendante des restrictions CORS du navigateur.

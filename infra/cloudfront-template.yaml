@@ -1,6 +1,6 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Description: >
-  Mini-projet N° 2 - Distribution d'une bibliotheque de supports de cours PDF
+  Mini-projet N° 2 - Variante AWS pour la distribution d'une bibliotheque de supports de cours PDF
   via Amazon CloudFront (CDN) et un bucket Amazon S3 prive protege par OAC.
 
 Parameters:
